@@ -7,6 +7,7 @@
       infinispan_nodename: instance1
       infinispan_service_name: instance1
       infinispan_supervisor_password: "remembertochangeme"
+      infinispan_logfile_enable_hotrod_accesslog: true
       infinispan_users:
         - { name: 'testuser', password: 'test', roles: 'observer' }
       infinispan_caches:
@@ -26,6 +27,9 @@
       infinispan_nodename: instance2
       infinispan_service_name: instance2
       infinispan_supervisor_password: "remembertochangeme2"
+      infinispan_healthcheck: false
+      infinispan_logfile_enable_audit: false
+      infinispan_logfile_enable_rest_accesslog: true
       infinispan_port_offset: 100
       infinispan_dest: /opt/infinispan-2/
       infinispan_users:
