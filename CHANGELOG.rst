@@ -6,6 +6,9 @@ middleware\_automation.infinispan Release Notes
 
 This changelog describes changes after version 0.1.9.
 
+v1.3.5
+======
+
 v1.3.4
 ======
 
