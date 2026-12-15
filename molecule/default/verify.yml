@@ -119,3 +119,44 @@
           - not test_cache_status.json.statistics
           - test_cache_status.json.stats.approximate_entries == -1
         fail_msg: "infinispan_cache error: test cache via YML error"
+
+    - name: "Check logging: find deployed log4j2.xml for both instances"
+      ansible.builtin.find:
+        paths: "{{ item }}"
+        patterns: log4j2.xml
+        recurse: true
+        depth: 4
+      register: log4j2_files
+      loop:
+        - /opt/infinispan
+        - /opt/infinispan-2
+
+    - name: "Check logging: exactly one log4j2.xml per instance (assert)"
+      ansible.builtin.assert:
+        that:
+          - log4j2_files.results | map(attribute='matched') | list == [1, 1]
+        fail_msg: "Expected exactly one log4j2.xml per instance"
+
+    - name: "Check logging: read log4j2.xml for both instances"
+      ansible.builtin.slurp:
+        src: "{{ item.files[0].path }}"
+      register: log4j2_content
+      loop: "{{ log4j2_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: "Check logging: logfile_enable_* flags set logger levels (assert)"
+      vars:
+        instance1_log4j2: "{{ log4j2_content.results[0].content | b64decode }}"
+        instance2_log4j2: "{{ log4j2_content.results[1].content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          # instance1: infinispan_logfile_enable_hotrod_accesslog: true, others default
+          - '''name="org.infinispan.HOTROD_ACCESS_LOG" additivity="false" level="TRACE"'' in instance1_log4j2'
+          - '''name="org.infinispan.AUDIT" additivity="false" level="INFO"'' in instance1_log4j2'
+          - '''name="org.infinispan.REST_ACCESS_LOG" additivity="false" level="INFO"'' in instance1_log4j2'
+          # instance2: infinispan_logfile_enable_audit: false, infinispan_logfile_enable_rest_accesslog: true
+          - '''name="org.infinispan.AUDIT" additivity="false" level="ERROR"'' in instance2_log4j2'
+          - '''name="org.infinispan.REST_ACCESS_LOG" additivity="false" level="TRACE"'' in instance2_log4j2'
+          - '''name="org.infinispan.HOTROD_ACCESS_LOG" additivity="false" level="INFO"'' in instance2_log4j2'
+        fail_msg: "log4j2.xml logger levels do not match infinispan_logfile_enable_* settings"
