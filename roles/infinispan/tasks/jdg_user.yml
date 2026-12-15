@@ -12,7 +12,8 @@
     dest: "{{ infinispan.home }}/server/conf/{{ infinispan.config.users }}"
     owner: "{{ infinispan.user.name }}"
     group: "{{ infinispan.group.name }}"
-    mode: '0644'
+    mode: '0600'
+  no_log: true
   notify:
     - restart infinispan
   become: true
