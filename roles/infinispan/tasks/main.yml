@@ -113,10 +113,27 @@
     dest: "{{ infinispan.home }}/server/conf/{{ infinispan.config.name }}"
     owner: "{{ infinispan.user.name }}"
     group: "{{ infinispan.group.name }}"
-    mode: '0644'
+    mode: '0640'
     backup: true
+  no_log: true
   notify:
     - restart infinispan
+  become: true
+
+- name: "Find {{ infinispan.config.name }} backup files"
+  ansible.builtin.find:
+    paths: "{{ infinispan.home }}/server/conf/"
+    patterns: "{{ infinispan.config.name }}.*~"
+  register: infinispan_config_backups
+  become: true
+
+- name: "Ensure {{ infinispan.config.name }} backup files are not world-readable"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: '0640'
+  loop: "{{ infinispan_config_backups.files }}"
+  loop_control:
+    label: "{{ item.path }}"
   become: true
 
 - name: "Ensure {{ infinispan.service.name }} log4j2 configuration is deployed"
