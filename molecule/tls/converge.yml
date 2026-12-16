@@ -1,0 +1,18 @@
+---
+- name: Converge
+  hosts: all
+  roles:
+    - role: infinispan
+      infinispan_supervisor_password: "remembertochangeme"
+      infinispan_default_realm_tls: true
+      infinispan_keystore_path: /opt/keystores/server.p12
+      infinispan_keystore_password: keystorepassword
+      infinispan_keystore_alias: server
+    - role: infinispan_cache
+      infinispan_tls: true
+      infinispan_cache_deployer_user: "supervisor"
+      infinispan_cache_deployer_password: "remembertochangeme"
+      infinispan_cache_xml: >
+        <local-cache name="tlscache" statistics="true">
+          <encoding media-type="application/octet-stream"/>
+        </local-cache>

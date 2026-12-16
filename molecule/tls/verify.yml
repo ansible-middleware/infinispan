@@ -1,0 +1,37 @@
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Populate service facts
+      ansible.builtin.service_facts:
+
+    - name: Check if infinispan service started
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services["infinispan.service"]["state"] == "running"
+          - ansible_facts.services["infinispan.service"]["status"] == "enabled"
+
+    - name: List caches over HTTPS with certificate validation
+      ansible.builtin.uri:
+        url: https://localhost:11222/rest/v2/caches
+        user: supervisor
+        password: remembertochangeme
+        force_basic_auth: true
+        validate_certs: true
+        ca_path: /opt/keystores/ca.crt
+      register: caches_list
+
+    - name: Check cache created by infinispan_cache over TLS exists
+      ansible.builtin.assert:
+        that:
+          - "'tlscache' in caches_list.json"
+        fail_msg: "Caches found: {{ caches_list.json }}"
+
+    - name: Check plain HTTP is not served on the TLS endpoint
+      ansible.builtin.uri:
+        url: http://localhost:11222/rest/v2/caches
+        user: supervisor
+        password: remembertochangeme
+        force_basic_auth: true
+      register: plain_http
+      failed_when: plain_http.status == 200
