@@ -52,7 +52,8 @@
   register: infinispan_cache_status
   retries: 5
   delay: 5
-  until: infinispan_cache_status.status != -1
+  # retry connection errors (-1) and 503 while the server is still starting after the port opened
+  until: infinispan_cache_status.status in [200, 404]
 
 - name: "Create cache {{ infinispan_cache_name }}"
   when: infinispan_cache_status.status == 404

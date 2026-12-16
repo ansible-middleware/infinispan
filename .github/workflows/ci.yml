@@ -16,4 +16,4 @@ jobs:
     with:
       fqcn: 'middleware_automation/infinispan'
       molecule_tests: >-
-          [ "default", "vector-search" ]
+          [ "default", "vector-search", "tls" ]
